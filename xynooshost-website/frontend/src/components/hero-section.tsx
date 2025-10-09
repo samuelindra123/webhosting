@@ -5,6 +5,9 @@ import { useEffect, useState, useRef } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
+// Sponsor logos: use public/brands assets (3 brands only: AWS, Google Cloud, Cloudflare)
+
+
 const HeroSection = () => {
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const heroRef = useRef<HTMLDivElement>(null);
@@ -30,31 +33,25 @@ const HeroSection = () => {
     return () => window.removeEventListener('mousemove', handleMouseMove);
   }, []);
 
-  const particles = Array.from({ length: 50 }, (_, i) => ({
-    id: i,
-    x: Math.random() * 100,
-    y: Math.random() * 100,
-    size: Math.random() * 4 + 1,
-    duration: Math.random() * 20 + 10,
-  }));
+  type Particle = { id: number; x: number; y: number; size: number; duration: number };
+  const [mounted, setMounted] = useState(false);
+  const particlesRef = useRef<Particle[]>([]);
+
+  useEffect(() => {
+    setMounted(true);
+    particlesRef.current = Array.from({ length: 50 }, (_, i) => ({
+      id: i,
+      x: Math.random() * 100,
+      y: Math.random() * 100,
+      size: Math.random() * 4 + 1,
+      duration: Math.random() * 20 + 10,
+    }));
+  }, []);
 
   const sponsors = [
-    { 
-      name: 'AWS', 
-      logo: '/brands/aws.png'
-    },
-    { 
-      name: 'Google Cloud', 
-      logo: '/brands/google-cloud.png'
-    },
-    { 
-      name: 'Appwrite', 
-      logo: '/brands/appwrite.png'
-    },
-    { 
-      name: 'Cloudflare', 
-      logo: '/brands/cloudflare.png'
-    },
+    { name: 'AWS', src: '/brands/aws.png', showLabel: false },
+    { name: 'Google Cloud', src: '/brands/gcp.png', showLabel: true },
+    { name: 'Cloudflare', src: '/brands/cloudfare.png', showLabel: true },
   ];
 
   return (
@@ -63,7 +60,7 @@ const HeroSection = () => {
       ref={heroRef}
       className="relative min-h-screen flex items-center justify-center overflow-hidden bg-black"
     >
-      {/* Animated Grid Background */}
+      {/* ... (kode background & partikel tidak berubah) ... */}
       <div className="absolute inset-0 opacity-20">
         <div className="absolute inset-0" style={{ transform: `translate(${mousePosition.x * 0.02}px, ${mousePosition.y * 0.02}px)` }}>
           <svg className="w-full h-full">
@@ -76,9 +73,7 @@ const HeroSection = () => {
           </svg>
         </div>
       </div>
-
-      {/* Floating Particles */}
-      {particles.map((particle) => (
+      {mounted && particlesRef.current.map((particle) => (
         <motion.div
           key={particle.id}
           className="absolute rounded-full bg-white"
@@ -88,20 +83,10 @@ const HeroSection = () => {
             left: `${particle.x}%`,
             top: `${particle.y}%`,
           }}
-          animate={{
-            y: [0, -100, 0],
-            opacity: [0, 1, 0],
-            scale: [1, 1.5, 1],
-          }}
-          transition={{
-            duration: particle.duration,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
+          animate={{ y: [0, -100, 0], opacity: [0, 1, 0], scale: [1, 1.5, 1] }}
+          transition={{ duration: particle.duration, repeat: Infinity, ease: "easeInOut" }}
         />
       ))}
-
-      {/* Gradient Overlay */}
       <div className="absolute inset-0 bg-gradient-to-t from-background/50 to-transparent" />
 
       {/* Hero Content */}
@@ -111,7 +96,7 @@ const HeroSection = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: "easeOut" }}
         >
-          {/* Main Headline */}
+          {/* ... (Headline, Subheadline, dan CTA tidak berubah) ... */}
           <motion.h1
             className="text-5xl md:text-7xl font-bold font-poppins text-white mb-6 leading-tight"
             style={{ y }}
@@ -122,8 +107,6 @@ const HeroSection = () => {
               — All in One Cluster.
             </span>
           </motion.h1>
-
-          {/* Subheadline */}
           <motion.p
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
@@ -133,42 +116,25 @@ const HeroSection = () => {
             XynoosHost gives you full control over your web hosting, clusters, and domains — 
             powered by AWS, Google Cloud, Appwrite, and Cloudflare.
           </motion.p>
-
-          {/* CTA Buttons */}
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.4 }}
             className="flex flex-col sm:flex-row gap-6 justify-center items-center mb-16"
           >
-            <motion.div
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-            >
+            <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
               <Button
+                onClick={() => window.location.assign('/auth')}
                 size="lg"
                 className="bg-white text-black hover:bg-white/90 font-inter px-8 py-4 rounded-full text-lg font-semibold shadow-2xl hover:shadow-white/25 transition-all duration-300"
               >
-                Start for Free
+                Sign In
                 <ArrowRight className="ml-2 w-5 h-5" />
-              </Button>
-            </motion.div>
-
-            <motion.div
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-            >
-              <Button
-                variant="outline"
-                size="lg"
-                className="border-2 border-white text-white hover:bg-white hover:text-black font-inter px-8 py-4 rounded-full text-lg font-semibold transition-all duration-300 bg-white/10 backdrop-blur-sm"
-              >
-                Manage Cluster
               </Button>
             </motion.div>
           </motion.div>
 
-          {/* Sponsors */}
+          {/* --- BAGIAN SPONSOR YANG DIPERBARUI --- */}
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
@@ -183,15 +149,18 @@ const HeroSection = () => {
                   initial={{ opacity: 0, scale: 0.8 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ duration: 0.5, delay: 0.8 + index * 0.1 }}
-                  whileHover={{ scale: 1.1, rotate: 5 }}
-                  className="flex items-center gap-2 text-gray-400 hover:text-white transition-colors duration-200"
+                  whileHover={{ scale: 1.08 }}
+                  className="flex items-center gap-3"
                 >
-                  <img 
-                    src={sponsor.logo} 
-                    alt={sponsor.name} 
-                    className="w-8 h-8 object-contain"
+                  <img
+                    src={sponsor.src}
+                    alt={sponsor.name}
+                    title={sponsor.name}
+                    className="h-8 w-auto object-contain opacity-90 hover:opacity-100 transition-opacity duration-300 mix-blend-multiply"
                   />
-                  <span className="font-semibold">{sponsor.name}</span>
+                  {sponsor.showLabel && (
+                    <span className="text-gray-300 font-semibold">{sponsor.name}</span>
+                  )}
                 </motion.div>
               ))}
             </div>
@@ -199,7 +168,7 @@ const HeroSection = () => {
         </motion.div>
       </div>
 
-      {/* Scroll Indicator */}
+      {/* ... (Scroll Indicator tidak berubah) ... */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}

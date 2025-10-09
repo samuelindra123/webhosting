@@ -1,594 +1,278 @@
 'use client';
 
-import { useEffect } from 'react';
-import { motion, useScroll, useTransform, useSpring } from 'framer-motion';
-import { useState, useRef } from 'react';
-import { ArrowRight, Server, Shield, Zap, Globe, Database, Lock, Cpu, Activity, Cloud, Terminal, Code, GitBranch, Users, BarChart, Settings, RefreshCw, Smartphone, Monitor, Tablet } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { motion } from 'framer-motion';
+import {
+  Zap,
+  Globe,
+  Shield,
+  Database,
+  GitBranch,
+  Settings,
+  Cpu,
+  Package,
+  Network,
+  Lock,
+  ArrowRight,
+  BarChart,
+  Eye,
+  Server,
+  Cloud,
+  FileCode,
+  Layers,
+} from 'lucide-react';
 import Navbar from '@/components/navbar';
 import Footer from '@/components/footer';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
 
-const FeaturesPage = () => {
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
-  const heroRef = useRef<HTMLDivElement>(null);
-  const { scrollY } = useScroll();
-  
-  const y = useSpring(useTransform(scrollY, [0, 1000], [0, 300]), {
-    stiffness: 100,
-    damping: 30,
-  });
-
-  useEffect(() => {
-    // Smooth scroll behavior for anchor links
-    const handleAnchorClick = (e: MouseEvent) => {
-      const target = e.target as HTMLElement;
-      const anchor = target.closest('a');
-      
-      if (anchor && anchor.hash) {
-        e.preventDefault();
-        const targetId = anchor.hash.substring(1);
-        const targetElement = document.getElementById(targetId);
-        
-        if (targetElement) {
-          const offset = 80; // Account for fixed navbar
-          const targetPosition = targetElement.offsetTop - offset;
-          
-          window.scrollTo({
-            top: targetPosition,
-            behavior: 'smooth'
-          });
-        }
-      }
-    };
-
-    // Mouse movement handler
-    const handleMouseMove = (e: MouseEvent) => {
-      if (heroRef.current) {
-        const rect = heroRef.current.getBoundingClientRect();
-        setMousePosition({
-          x: e.clientX - rect.left,
-          y: e.clientY - rect.top,
-        });
-      }
-    };
-
-    document.addEventListener('click', handleAnchorClick);
-    window.addEventListener('mousemove', handleMouseMove);
-    
-    return () => {
-      document.removeEventListener('click', handleAnchorClick);
-      window.removeEventListener('mousemove', handleMouseMove);
-    };
-  }, []);
-
-  const particles = Array.from({ length: 50 }, (_, i) => ({
-    id: i,
-    x: Math.random() * 100,
-    y: Math.random() * 100,
-    size: Math.random() * 4 + 1,
-    duration: Math.random() * 20 + 10,
-  }));
-
-  const sponsors = [
-    { 
-      name: 'AWS', 
-      logo: '/brands/aws.png'
+const FeatureCard = ({ icon: Icon, title, description, index }: { icon: React.ElementType, title: string, description: string, index: number }) => {
+  const cardVariants = {
+    hidden: { opacity: 0, y: 50, scale: 0.9 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      scale: 1,
+      transition: {
+        duration: 0.6,
+  // numeric cubic bezier for easeOut
+  ease: [0.22, 1, 0.36, 1] as any,
+        delay: index * 0.1,
+      },
     },
-    { 
-      name: 'Google Cloud', 
-      logo: '/brands/google-cloud.png'
-    },
-    { 
-      name: 'Appwrite', 
-      logo: '/brands/appwrite.png'
-    },
-    { 
-      name: 'Cloudflare', 
-      logo: '/brands/cloudflare.png'
-    },
-  ];
-
-  const features = [
-    {
-      icon: Server,
-      title: "High Performance Servers",
-      description: "Enterprise-grade SSD storage with latest Intel Xeon processors for blazing fast performance.",
-      color: "from-blue-500 to-cyan-500"
-    },
-    {
-      icon: Shield,
-      title: "Advanced Security",
-      description: "DDoS protection, SSL certificates, and regular security audits to keep your data safe.",
-      color: "from-green-500 to-emerald-500"
-    },
-    {
-      icon: Zap,
-      title: "Lightning Fast CDN",
-      description: "Global content delivery network with 200+ edge locations for optimal speed worldwide.",
-      color: "from-yellow-500 to-orange-500"
-    },
-    {
-      icon: Globe,
-      title: "Global Infrastructure",
-      description: "Data centers across 5 continents with 99.9% uptime guarantee and automatic failover.",
-      color: "from-purple-500 to-pink-500"
-    },
-    {
-      icon: Database,
-      title: "Managed Databases",
-      description: "MySQL, PostgreSQL, MongoDB with automated backups and one-click scaling.",
-      color: "from-red-500 to-rose-500"
-    },
-    {
-      icon: Lock,
-      title: "Enterprise Security",
-      description: "End-to-end encryption, firewall management, and compliance with GDPR, SOC2.",
-      color: "from-indigo-500 to-blue-500"
-    }
-  ];
-
-  const technicalFeatures = [
-    {
-      icon: Cpu,
-      title: "Auto-Scaling",
-      description: "Automatically scale resources based on traffic demands"
-    },
-    {
-      icon: Activity,
-      title: "Real-time Monitoring",
-      description: "Comprehensive analytics and performance metrics dashboard"
-    },
-    {
-      icon: Cloud,
-      title: "Cloud Storage",
-      description: "Unlimited scalable storage with automatic backups"
-    },
-    {
-      icon: Terminal,
-      title: "SSH Access",
-      description: "Full root access and command-line interface"
-    },
-    {
-      icon: Code,
-      title: "Developer Tools",
-      description: "Git integration, CI/CD pipelines, and API access"
-    },
-    {
-      icon: GitBranch,
-      title: "Version Control",
-      description: "Integrated Git workflows and deployment automation"
-    }
-  ];
-
-  const hostingPlans = [
-    {
-      name: "Shared Hosting",
-      description: "Perfect for small websites and blogs",
-      features: ["10GB SSD Storage", "100GB Bandwidth", "Free SSL", "Email Accounts"],
-      recommended: false
-    },
-    {
-      name: "VPS Hosting",
-      description: "Dedicated resources for growing businesses",
-      features: ["50GB SSD Storage", "1TB Bandwidth", "4GB RAM", "Full Root Access"],
-      recommended: true
-    },
-    {
-      name: "Dedicated Server",
-      description: "Maximum performance for large applications",
-      features: ["1TB SSD Storage", "Unlimited Bandwidth", "32GB RAM", "24/7 Support"],
-      recommended: false
-    }
-  ];
-
-  const devices = [
-    { icon: Monitor, name: "Desktop" },
-    { icon: Tablet, name: "Tablet" },
-    { icon: Smartphone, name: "Mobile" }
-  ];
+  };
 
   return (
-    <div className="min-h-screen bg-black text-white">
+    <motion.div variants={cardVariants} whileHover={{ y: -5, transition: { duration: 0.2 } }}>
+      <Card className="h-full bg-card/60 backdrop-blur-xl border border-xynoos-glow/10 rounded-2xl overflow-hidden transition-all duration-300 hover:border-xynoos-glow/30 hover:shadow-2xl hover:shadow-xynoos-glow/10">
+        <CardContent className="p-6">
+          <div className="flex items-start gap-4">
+            <div className="bg-gradient-to-r from-xynoos-primary/20 to-xynoos-secondary/20 p-3 rounded-lg">
+              <Icon className="w-6 h-6 text-xynoos-glow" />
+            </div>
+            <div>
+              <h3 className="text-lg font-semibold font-poppins text-foreground mb-2">{title}</h3>
+              <p className="text-muted-foreground font-inter leading-relaxed">{description}</p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </motion.div>
+  );
+};
+
+const FeaturesPage = () => {
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.2,
+      },
+    },
+  };
+
+  const sectionVariants = {
+    hidden: { opacity: 0, y: 50 },
+    visible: {
+      opacity: 1,
+      y: 0,
+        transition: {
+        duration: 0.8,
+  // numeric cubic bezier for easeOut
+  ease: [0.22, 1, 0.36, 1] as any,
+      },
+    },
+  };
+
+  return (
+    <div className="bg-background text-foreground">
       <Navbar />
-      <main>
-        {/* Hero Section - Features Style */}
-        <section
-          ref={heroRef}
-          className="relative min-h-screen flex items-center justify-center overflow-hidden bg-black"
+      <main className="pt-16">
+        {/* 1. Hero Section */}
+        <motion.section
+          className="relative py-32 md:py-48 text-center overflow-hidden"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.8 }}
         >
-          {/* Animated Grid Background */}
-          <div className="absolute inset-0 opacity-20">
-            <div className="absolute inset-0" style={{ transform: `translate(${mousePosition.x * 0.02}px, ${mousePosition.y * 0.02}px)` }}>
-              <svg className="w-full h-full">
-                <defs>
-                  <pattern id="features-grid" width="50" height="50" patternUnits="userSpaceOnUse">
-                    <path d="M 50 0 L 0 0 0 50" fill="none" stroke="white" strokeWidth="0.5" />
-                  </pattern>
-                </defs>
-                <rect width="100%" height="100%" fill="url(#features-grid)" />
-              </svg>
-            </div>
+          <div className="absolute inset-0 bg-gradient-to-b from-xynoos-primary/10 to-background z-0">
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(120,119,198,0.3),rgba(255,255,255,0))]"></div>
           </div>
-
-          {/* Floating Particles */}
-          {particles.map((particle) => (
-            <motion.div
-              key={particle.id}
-              className="absolute rounded-full bg-white"
-              style={{
-                width: particle.size,
-                height: particle.size,
-                left: `${particle.x}%`,
-                top: `${particle.y}%`,
-              }}
-              animate={{
-                y: [0, -100, 0],
-                opacity: [0, 1, 0],
-                scale: [1, 1.5, 1],
-              }}
-              transition={{
-                duration: particle.duration,
-                repeat: Infinity,
-                ease: "easeInOut",
-              }}
-            />
-          ))}
-
-          {/* Gradient Overlay */}
-          <div className="absolute inset-0 bg-gradient-to-t from-background/50 to-transparent" />
-
-          {/* Hero Content */}
-          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <motion.div
-              initial={{ opacity: 0, y: 50 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, ease: "easeOut" }}
+          <div className="relative max-w-4xl mx-auto px-4 z-10">
+            <motion.h1
+              className="text-4xl md:text-6xl font-bold font-poppins text-foreground mb-4"
+              initial={{ y: 20, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] as any }}
             >
-              {/* Main Headline */}
-              <motion.h1
-                className="text-5xl md:text-7xl font-bold font-poppins text-white mb-6 leading-tight"
-                style={{ y }}
-              >
-                Powerful Features for
-                <br />
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-white to-gray-300">
-                  — Modern Hosting
-                </span>
-              </motion.h1>
-
-              {/* Subheadline */}
-              <motion.p
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 0.2 }}
-                className="text-xl md:text-2xl font-inter text-gray-300 mb-12 max-w-4xl mx-auto leading-relaxed"
-              >
-                Everything you need to deploy, scale, and manage your web applications with confidence — 
-                powered by enterprise-grade infrastructure and cutting-edge technology.
-              </motion.p>
-
-              {/* CTA Buttons */}
-              <motion.div
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 0.4 }}
-                className="flex flex-col sm:flex-row gap-6 justify-center items-center mb-16"
-              >
-                <motion.div
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                >
-                  <Button
-                    size="lg"
-                    className="bg-white text-black hover:bg-white/90 font-inter px-8 py-4 rounded-full text-lg font-semibold shadow-2xl hover:shadow-white/25 transition-all duration-300"
-                  >
-                    Start for Free
-                    <ArrowRight className="ml-2 w-5 h-5" />
-                  </Button>
-                </motion.div>
-
-                <motion.div
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                >
-                  <Button
-                    variant="outline"
-                    size="lg"
-                    className="border-2 border-white text-white hover:bg-white hover:text-black font-inter px-8 py-4 rounded-full text-lg font-semibold transition-all duration-300 bg-white/10 backdrop-blur-sm"
-                  >
-                    View Features
-                  </Button>
-                </motion.div>
-              </motion.div>
-
-              {/* Sponsors */}
-              <motion.div
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 0.6 }}
-                className="flex flex-col items-center"
-              >
-                <p className="text-gray-400 text-sm font-inter mb-6">Powered by industry leaders</p>
-                <div className="flex flex-wrap justify-center items-center gap-8 md:gap-12">
-                  {sponsors.map((sponsor, index) => (
-                    <motion.div
-                      key={sponsor.name}
-                      initial={{ opacity: 0, scale: 0.8 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={{ duration: 0.5, delay: 0.8 + index * 0.1 }}
-                      whileHover={{ scale: 1.1, rotate: 5 }}
-                      className="flex items-center gap-2 text-gray-400 hover:text-white transition-colors duration-200"
-                    >
-                      <img 
-                        src={sponsor.logo} 
-                        alt={sponsor.name} 
-                        className="w-8 h-8 object-contain"
-                      />
-                      <span className="font-semibold">{sponsor.name}</span>
-                    </motion.div>
-                  ))}
-                </div>
-              </motion.div>
-            </motion.div>
+              Power, Control, and Velocity.
+              <br />
+              Engineered for Developers.
+            </motion.h1>
+            <motion.p
+              className="text-lg md:text-xl font-inter text-muted-foreground max-w-3xl mx-auto"
+              initial={{ y: 20, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] as any, delay: 0.2 }}
+            >
+              Explore the XynoosHost ecosystem—from our globally distributed AWS infrastructure and automated scaling clusters to the integrated Appwrite backend.
+            </motion.p>
           </div>
+        </motion.section>
 
-          {/* Scroll Indicator */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 1, delay: 1.5 }}
-            className="absolute bottom-8 left-1/2 transform -translate-x-1/2"
+        {/* 2. Kategori Fitur */}
+        <div className="space-y-24 md:space-y-32 py-24">
+
+          {/* 2A. Infrastruktur & Performa Global */}
+          <motion.section
+            className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
+            variants={sectionVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.3 }}
           >
-            <motion.div
-              animate={{ y: [0, 10, 0] }}
-              transition={{ duration: 2, repeat: Infinity }}
-              className="w-6 h-10 border-2 border-white/50 rounded-full flex justify-center"
-            >
+            <div className="grid md:grid-cols-2 gap-12 items-center">
+              <div className="text-left">
+                <h2 className="text-3xl md:text-4xl font-bold font-poppins text-foreground mb-4">Built on a Foundation of Speed and Reliability.</h2>
+                <p className="text-lg text-muted-foreground font-inter mb-8">Leverage the power of AWS Lightsail and Cloudflare's global network. We ensure your application is fast, resilient, and always online.</p>
+                <motion.div className="space-y-4" variants={containerVariants}>
+                  <FeatureCard icon={Zap} title="High-Performance AWS Servers" description="SSD-based instances for maximum speed." index={0} />
+                  <FeatureCard icon={Globe} title="Global Edge Caching" description="Content delivered faster via Cloudflare CDN." index={1} />
+                  <FeatureCard icon={BarChart} title="99.9% Uptime SLA" description="Guaranteed availability for your critical services." index={2} />
+                  <FeatureCard icon={Server} title="Automated Backups" description="Daily snapshots of your volumes and databases." index={3} />
+                </motion.div>
+              </div>
               <motion.div
-                animate={{ y: [0, 12, 0] }}
-                transition={{ duration: 2, repeat: Infinity }}
-                className="w-1 h-3 bg-white/50 rounded-full mt-2"
-              />
-            </motion.div>
-          </motion.div>
-        </section>
-
-        {/* Main Features Grid */}
-        <section className="py-20 px-4 bg-black">
-          <div className="max-w-7xl mx-auto">
-            <motion.div 
-              initial={{ opacity: 0, y: 50 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8 }}
-              viewport={{ once: true }}
-              className="text-center mb-16"
-            >
-              <h2 className="text-4xl md:text-5xl font-bold font-poppins mb-4 text-white">Core Features</h2>
-              <p className="text-xl text-gray-400">Enterprise-grade infrastructure for your applications</p>
-            </motion.div>
-
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {features.map((feature, index) => (
-                <motion.div
-                  key={feature.title}
-                  initial={{ opacity: 0, y: 50 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.8, delay: index * 0.1 }}
-                  viewport={{ once: true }}
-                >
-                  <Card className="bg-gray-900/50 border-gray-800 hover:border-gray-700 transition-all duration-300 h-full">
-                    <CardHeader>
-                      <div className={`w-16 h-16 rounded-lg bg-gradient-to-r ${feature.color} p-4 mb-4`}>
-                        <feature.icon className="w-8 h-8 text-white" />
-                      </div>
-                      <CardTitle className="text-xl font-semibold text-white">{feature.title}</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <CardDescription className="text-gray-400 text-base">
-                        {feature.description}
-                      </CardDescription>
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              ))}
+                className="relative h-96"
+                initial={{ opacity: 0, scale: 0.8 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.8, delay: 0.2 }}
+                viewport={{ once: true }}
+              >
+                {/* Visual: Peta dunia dengan titik-titik node */}
+                <Globe className="w-full h-full text-xynoos-primary/10" />
+              </motion.div>
             </div>
-          </div>
-        </section>
+          </motion.section>
 
-        {/* Technical Excellence */}
-        <section className="py-20 px-4 bg-gray-900/50">
-          <div className="max-w-7xl mx-auto">
-            <motion.div 
-              initial={{ opacity: 0, y: 50 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8 }}
-              viewport={{ once: true }}
-              className="text-center mb-16"
-            >
-              <h2 className="text-4xl md:text-5xl font-bold font-poppins mb-4 text-white">Technical Excellence</h2>
-              <p className="text-xl text-gray-400">Advanced tools and capabilities for developers</p>
-            </motion.div>
-
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {technicalFeatures.map((feature, index) => (
-                <motion.div
-                  key={feature.title}
-                  initial={{ opacity: 0, x: -50 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.8, delay: index * 0.1 }}
-                  viewport={{ once: true }}
-                  className="flex items-start space-x-4 p-6 bg-gray-800/50 rounded-lg border border-gray-700"
-                >
-                  <div className="w-12 h-12 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-500 p-3 flex-shrink-0">
-                    <feature.icon className="w-6 h-6 text-white" />
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-semibold text-white mb-2">{feature.title}</h3>
-                    <p className="text-gray-400">{feature.description}</p>
-                  </div>
+          {/* 2B. Cluster Management & Skalabilitas */}
+          <motion.section
+            className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
+            variants={sectionVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.3 }}
+          >
+            <div className="grid md:grid-cols-2 gap-12 items-center">
+              <motion.div
+                className="relative h-96 order-last md:order-first"
+                initial={{ opacity: 0, scale: 0.8 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.8, delay: 0.2 }}
+                viewport={{ once: true }}
+              >
+                {/* Visual: Mockup UI Cluster Dashboard */}
+                <Layers className="w-full h-full text-xynoos-secondary/10" />
+              </motion.div>
+              <div className="text-left">
+                <h2 className="text-3xl md:text-4xl font-bold font-poppins text-foreground mb-4">Your Entire Infrastructure, One Dashboard.</h2>
+                <p className="text-lg text-muted-foreground font-inter mb-8">Go beyond simple hosting. Deploy, manage, and scale complex multi-node clusters with an intuitive interface. No complex YAML files, just pure control.</p>
+                <motion.div className="space-y-4" variants={containerVariants}>
+                  <FeatureCard icon={Cpu} title="Node Autoscaling" description="Automatically adjust cluster size based on traffic." index={0} />
+                  <FeatureCard icon={Package} title="One-Click Container Deployment" description="Deploy apps from Docker Hub or GitHub Container Registry." index={1} />
+                  <FeatureCard icon={BarChart} title="Real-time Metrics" description="Monitor CPU, Memory, and Network I/O live." index={2} />
+                  <FeatureCard icon={Network} title="Private Networking" description="Secure communication between your nodes." index={3} />
                 </motion.div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Hosting Plans */}
-        <section className="py-20 px-4 bg-black">
-          <div className="max-w-7xl mx-auto">
-            <motion.div 
-              initial={{ opacity: 0, y: 50 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8 }}
-              viewport={{ once: true }}
-              className="text-center mb-16"
-            >
-              <h2 className="text-4xl md:text-5xl font-bold font-poppins mb-4 text-white">Hosting Solutions</h2>
-              <p className="text-xl text-gray-400">Choose the perfect plan for your needs</p>
-            </motion.div>
-
-            <div className="grid md:grid-cols-3 gap-8">
-              {hostingPlans.map((plan, index) => (
-                <motion.div
-                  key={plan.name}
-                  initial={{ opacity: 0, y: 50 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.8, delay: index * 0.1 }}
-                  viewport={{ once: true }}
-                  className={`relative ${plan.recommended ? 'scale-105' : ''}`}
-                >
-                  {plan.recommended && (
-                    <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
-                      <span className="bg-gradient-to-r from-cyan-500 to-purple-600 text-white px-4 py-1 rounded-full text-sm font-semibold">
-                        Recommended
-                      </span>
-                    </div>
-                  )}
-                  <Card className={`bg-gray-900/50 border-2 ${plan.recommended ? 'border-cyan-500' : 'border-gray-800'} hover:border-gray-700 transition-all duration-300 h-full`}>
-                    <CardHeader className="text-center">
-                      <CardTitle className="text-2xl font-bold text-white">{plan.name}</CardTitle>
-                      <CardDescription className="text-gray-400">{plan.description}</CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                      <ul className="space-y-3">
-                        {plan.features.map((feature, idx) => (
-                          <li key={idx} className="flex items-center text-gray-300">
-                            <div className="w-2 h-2 bg-cyan-500 rounded-full mr-3"></div>
-                            {feature}
-                          </li>
-                        ))}
-                      </ul>
-                      <Button className={`w-full ${plan.recommended ? 'bg-gradient-to-r from-cyan-500 to-purple-600 hover:from-cyan-600 hover:to-purple-700' : 'bg-gray-800 hover:bg-gray-700'} text-white py-3 rounded-lg font-semibold transition-all duration-300`}>
-                        Choose Plan
-                      </Button>
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Responsive Design */}
-        <section className="py-20 px-4 bg-gray-900/50">
-          <div className="max-w-7xl mx-auto">
-            <motion.div 
-              initial={{ opacity: 0, y: 50 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8 }}
-              viewport={{ once: true }}
-              className="text-center mb-16"
-            >
-              <h2 className="text-4xl md:text-5xl font-bold font-poppins mb-4 text-white">Fully Responsive</h2>
-              <p className="text-xl text-gray-400">Your applications work perfectly on all devices</p>
-            </motion.div>
-
-            <div className="flex justify-center items-center space-x-8 mb-12">
-              {devices.map((device, index) => (
-                <motion.div
-                  key={device.name}
-                  initial={{ opacity: 0, scale: 0.8 }}
-                  whileInView={{ opacity: 1, scale: 1 }}
-                  transition={{ duration: 0.8, delay: index * 0.2 }}
-                  viewport={{ once: true }}
-                  className="text-center"
-                >
-                  <div className="w-20 h-20 rounded-full bg-gradient-to-r from-cyan-500 to-purple-600 p-4 mb-4 mx-auto">
-                    <device.icon className="w-12 h-12 text-white" />
-                  </div>
-                  <p className="text-gray-300 font-medium">{device.name}</p>
-                </motion.div>
-              ))}
-            </div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 50 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8 }}
-              viewport={{ once: true }}
-              className="text-center"
-            >
-              <div className="bg-gray-800/50 rounded-lg p-8 border border-gray-700">
-                <h3 className="text-2xl font-bold text-white mb-4">Mobile-First Design</h3>
-                <p className="text-gray-400 mb-6">
-                  Our platform is optimized for mobile devices, ensuring your customers have the best experience regardless of how they access your applications.
-                </p>
-                <div className="flex justify-center space-x-8">
-                  <div className="text-center">
-                    <div className="text-3xl font-bold text-cyan-400 mb-2">100%</div>
-                    <div className="text-gray-400">Mobile Responsive</div>
-                  </div>
-                  <div className="text-center">
-                    <div className="text-3xl font-bold text-purple-400 mb-2">A+</div>
-                    <div className="text-gray-400">Performance Grade</div>
-                  </div>
-                  <div className="text-center">
-                    <div className="text-3xl font-bold text-pink-400 mb-2">24/7</div>
-                    <div className="text-gray-400">Monitoring</div>
-                  </div>
-                </div>
               </div>
-            </motion.div>
-          </div>
-        </section>
+            </div>
+          </motion.section>
 
-        {/* CTA Section */}
-        <section className="py-20 px-4 bg-black">
-          <div className="max-w-4xl mx-auto text-center">
-            <motion.div
-              initial={{ opacity: 0, y: 50 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8 }}
-              viewport={{ once: true }}
-            >
-              <h2 className="text-4xl md:text-5xl font-bold font-poppins mb-6 text-white">
-                Ready to Get Started?
-              </h2>
-              <p className="text-xl text-gray-300 mb-8">
-                Join thousands of developers who trust XynoosHost for their hosting needs
-              </p>
+          {/* 2C. Developer Experience (DevEx) */}
+          <motion.section
+            className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
+            variants={sectionVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.3 }}
+          >
+            <div className="grid md:grid-cols-2 gap-12 items-center">
+              <div className="text-left">
+                <h2 className="text-3xl md:text-4xl font-bold font-poppins text-foreground mb-4">A Workflow Designed to Keep You in Flow.</h2>
+                <p className="text-lg text-muted-foreground font-inter mb-8">We handle the infrastructure complexity so you can focus on what matters: building great applications. Integrate with your favorite tools and deploy seamlessly.</p>
+                <motion.div className="space-y-4" variants={containerVariants}>
+                  <FeatureCard icon={GitBranch} title="Git-based Workflow" description="Deploy automatically on git push to any branch." index={0} />
+                  <FeatureCard icon={Cloud} title="Unified CLI Tool" description="Manage your entire stack from the command line." index={1} />
+                  <FeatureCard icon={FileCode} title="Project Templates" description="Start quickly with pre-configured templates (Next.js, Node.js, Python)." index={2} />
+                  <FeatureCard icon={Eye} title="Preview Deployments" description="Test changes on a unique URL before merging to production." index={3} />
+                </motion.div>
+              </div>
+              <motion.div
+                className="relative h-96"
+                initial={{ opacity: 0, scale: 0.8 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.8, delay: 0.2 }}
+                viewport={{ once: true }}
+              >
+                {/* Visual: Animasi alur */}
+                <Settings className="w-full h-full text-xynoos-glow/10" />
+              </motion.div>
+            </div>
+          </motion.section>
+
+          {/* 2D. Keamanan Terpadu */}
+          <motion.section
+            className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
+            variants={sectionVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.3 }}
+          >
+            <div className="grid md:grid-cols-2 gap-12 items-center">
+              <motion.div
+                className="relative h-96 order-last md:order-first"
+                initial={{ opacity: 0, scale: 0.8 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.8, delay: 0.2 }}
+                viewport={{ once: true }}
+              >
+                {/* Visual: Ikon perisai */}
+                <Shield className="w-full h-full text-xynoos-primary/10" />
+              </motion.div>
+              <div className="text-left">
+                <h2 className="text-3xl md:text-4xl font-bold font-poppins text-foreground mb-4">Secure by Default, Configurable by You.</h2>
+                <p className="text-lg text-muted-foreground font-inter mb-8">From the network edge to your application runtime, we provide robust security features to protect your infrastructure from threats.</p>
+                <motion.div className="space-y-4" variants={containerVariants}>
+                  <FeatureCard icon={Lock} title="Free, Automated SSL" description="Wildcard SSL certificates by Cloudflare for all domains." index={0} />
+                  <FeatureCard icon={Shield} title="DDoS Protection & WAF" description="Enterprise-grade protection against attacks." index={1} />
+                  <FeatureCard icon={Database} title="Environment Variable Management" description="Securely store secrets and API keys." index={2} />
+                  <FeatureCard icon={Layers} title="Isolated Environments" description="Projects and clusters are fully isolated." index={3} />
+                </motion.div>
+              </div>
+            </div>
+          </motion.section>
+
+        </div>
+
+        {/* 3. CTA (Call to Action) Section */}
+        <motion.section
+          className="bg-gradient-to-r from-xynoos-primary to-xynoos-secondary py-20"
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          transition={{ duration: 0.8 }}
+          viewport={{ once: true }}
+        >
+          <div className="max-w-4xl mx-auto text-center px-4">
+              <h2 className="text-3xl md:text-4xl font-bold font-poppins text-white mb-4">Private Access Only</h2>
+              <p className="text-lg text-white/80 font-inter mb-8">This platform is for private hosting. Please sign in to continue.</p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <motion.div
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                >
-                  <Button size="lg" className="bg-white text-black hover:bg-white/90 px-8 py-4 rounded-full text-lg font-semibold shadow-2xl hover:shadow-white/25 transition-all duration-300">
-                    Start Free Trial
-                    <ArrowRight className="ml-2 w-5 h-5" />
-                  </Button>
-                </motion.div>
-                <motion.div
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                >
-                  <Button size="lg" variant="outline" className="border-2 border-white text-white hover:bg-white hover:text-black px-8 py-4 rounded-full text-lg font-semibold transition-all duration-300 bg-white/10 backdrop-blur-sm">
-                    View Documentation
+                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                  <Button size="lg" onClick={() => window.location.assign('/auth')} className="bg-white text-black dark:text-black hover:bg-white/90 font-semibold px-8 py-3 rounded-full">
+                    Sign In
                   </Button>
                 </motion.div>
               </div>
-            </motion.div>
           </div>
-        </section>
+        </motion.section>
       </main>
       <Footer />
     </div>
