@@ -3,7 +3,8 @@ import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 import { Client, Account, Teams } from 'appwrite';
 
-const ADMIN_TEAM_ID = 'admins'; // Ganti dengan ID Tim 'admins' Anda dari Appwrite
+const ADMIN_TEAM_ID = process.env.NEXT_PUBLIC_APPWRITE_ADMIN_TEAM_ID || 'admins';
+const ADMIN_EMAILS = (process.env.NEXT_PUBLIC_ADMIN_EMAILS || '').split(',').map((s) => s.trim()).filter(Boolean);
 
 export async function middleware(request: NextRequest) {
   if (request.nextUrl.pathname.startsWith('/admin/dashboard')) {
@@ -15,7 +16,7 @@ export async function middleware(request: NextRequest) {
     
     // 1. Cek Sesi
     if (!session) {
-      return NextResponse.redirect(new URL('/admin/login', request.url));
+      return NextResponse.redirect(new URL('/auth', request.url));
     }
 
     const client = new Client()
@@ -28,10 +29,13 @@ export async function middleware(request: NextRequest) {
 
     try {
       // 2. Validasi Sesi & Otorisasi
-      await account.get(); // Validasi sesi
+      const me = await account.get(); // Validasi sesi & get user
       const teamList = await teams.list(); // Ambil daftar tim pengguna
-      
-      if (!teamList.teams.some(team => team.$id === ADMIN_TEAM_ID)) {
+
+      const inTeam = teamList.teams.some(team => team.$id === ADMIN_TEAM_ID);
+      const whitelisted = ADMIN_EMAILS.length > 0 && ADMIN_EMAILS.includes((me as any).email);
+
+      if (!inTeam && !whitelisted) {
         throw new Error('User is not an admin.');
       }
       
@@ -40,7 +44,7 @@ export async function middleware(request: NextRequest) {
 
     } catch (error) {
       // Jika sesi tidak valid atau bukan admin, redirect ke login
-      const response = NextResponse.redirect(new URL('/admin/login', request.url));
+      const response = NextResponse.redirect(new URL('/auth', request.url));
       // Hapus cookie yang tidak valid
       response.cookies.delete(sessionNames[0]);
       return response;

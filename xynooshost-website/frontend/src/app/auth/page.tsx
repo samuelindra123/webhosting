@@ -9,15 +9,30 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { account } from '@/lib/appwrite';
+import { useRouter } from 'next/navigation';
 
 const AuthPage = () => {
   const [isLoading, setIsLoading] = useState(false);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const router = useRouter();
 
-  const handleSignIn = (event: React.FormEvent) => {
+  const handleSignIn = async (event: React.FormEvent) => {
     event.preventDefault();
     setIsLoading(true);
-    // Logika Sign In di sini
-    setTimeout(() => setIsLoading(false), 2000); // Simulasi loading
+    setError(null);
+    try {
+      await account.createEmailPasswordSession(email, password);
+      // Redirect to admin dashboard; middleware will validate admin membership
+      router.replace('/admin/dashboard');
+    } catch (e: any) {
+      const msg = e?.message || 'Failed to sign in';
+      setError(msg);
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   return (
@@ -66,7 +81,7 @@ const AuthPage = () => {
                   <Label htmlFor="email-signin">Email Address</Label>
                   <div className="relative">
                     <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                    <Input id="email-signin" type="email" placeholder="admin@xynoos.host" required className="pl-10 focus-visible:ring-primary/50" />
+                    <Input id="email-signin" type="email" placeholder="admin@xynoos.host" required value={email} onChange={(e) => setEmail(e.target.value)} className="pl-10 focus-visible:ring-primary/50" />
                   </div>
                 </div>
                 <div className="space-y-2">
@@ -76,9 +91,12 @@ const AuthPage = () => {
                   </div>
                   <div className="relative">
                     <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                    <Input id="password-signin" type="password" required className="pl-10 focus-visible:ring-primary/50" />
+                    <Input id="password-signin" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} className="pl-10 focus-visible:ring-primary/50" />
                   </div>
                 </div>
+                {error && (
+                  <p className="text-sm text-destructive">{error}</p>
+                )}
                 <Button type="submit" className="w-full" disabled={isLoading}>
                   {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                   Sign In
