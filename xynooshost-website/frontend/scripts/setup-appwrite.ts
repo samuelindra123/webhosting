@@ -13,6 +13,29 @@ function getEnv(name: string, optional = false) {
   return v as string;
 }
 
+// Helper function to add delay between operations
+function delay(ms: number) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+// Helper function to log audit events
+async function logAudit(databases: Databases, dbId: string, action: string, userId: string, resourceType: string, resourceId?: string, details?: string) {
+  try {
+    await databases.createDocument(dbId, 'audit_logs', ID.unique(), {
+      action,
+      user_id: userId,
+      resource_type: resourceType,
+      resource_id: resourceId || '',
+      details: details || '',
+      timestamp: new Date().toISOString(),
+      ip_address: 'system'
+    });
+    console.log(`Logged audit event: ${action} for ${resourceType}`);
+  } catch (e) {
+    console.log('Failed to log audit event:', e);
+  }
+}
+
 async function main() {
   const endpoint = process.env.APPWRITE_ENDPOINT || process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT;
   const projectId = process.env.APPWRITE_PROJECT_ID || process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID;
@@ -48,20 +71,88 @@ async function main() {
     console.log('Created Database');
   }
 
-  // 3) Collections: audit_logs, clusters (examples)
-  async function ensureCollection(id: string, name: string) {
+  // 3) Collections: audit_logs, clusters, users, admins
+  async function ensureCollection(id: string, name: string, attributes: any[] = []) {
     try {
       await databases.getCollection(DB_ID, id);
       console.log(`Collection ${id} exists`);
     } catch {
-      // Minimal required args; adjust permissions/indexes as needed later
+      // Create collection
       await databases.createCollection(DB_ID, id, name);
       console.log(`Created collection ${id}`);
+      
+      // Add attributes if provided
+      for (const attr of attributes) {
+        try {
+          if (attr.array) {
+            await databases.createStringAttribute(DB_ID, id, attr.key, attr.size, attr.required, undefined, attr.array);
+          } else {
+            // For required attributes, don't set default values
+            const defaultValue = attr.required ? undefined : attr.default;
+            await databases.createStringAttribute(DB_ID, id, attr.key, attr.size, attr.required, defaultValue, attr.array);
+          }
+          console.log(`Added attribute ${attr.key} to collection ${id}`);
+          await delay(500); // Add delay between attribute creation
+        } catch (e) {
+          console.log(`Failed to add attribute ${attr.key} to collection ${id}:`, e);
+        }
+      }
     }
   }
 
-  await ensureCollection('audit_logs', 'Audit Logs');
-  await ensureCollection('clusters', 'Clusters');
+  // Define attributes for collections
+  const userAttributes = [
+    { key: 'email', size: 255, required: true, default: null, array: false },
+    { key: 'name', size: 255, required: false, default: null, array: false },
+    { key: 'role', size: 50, required: false, default: 'user', array: false },
+    { key: 'status', size: 50, required: false, default: 'active', array: false },
+    { key: 'created_at', size: 50, required: true, default: null, array: false },
+    { key: 'updated_at', size: 50, required: false, default: null, array: false }
+  ];
+
+  const adminAttributes = [
+    { key: 'user_id', size: 255, required: true, default: null, array: false },
+    { key: 'email', size: 255, required: true, default: null, array: false },
+    { key: 'permissions', size: 1000, required: false, default: null, array: true },
+    { key: 'created_at', size: 50, required: true, default: null, array: false },
+    { key: 'last_login', size: 50, required: false, default: null, array: false }
+  ];
+
+  const auditLogAttributes = [
+    { key: 'action', size: 255, required: true, default: null, array: false },
+    { key: 'user_id', size: 255, required: true, default: null, array: false },
+    { key: 'resource_type', size: 100, required: true, default: null, array: false },
+    { key: 'resource_id', size: 255, required: false, default: null, array: false },
+    { key: 'details', size: 2000, required: false, default: null, array: false },
+    { key: 'timestamp', size: 50, required: true, default: null, array: false },
+    { key: 'ip_address', size: 50, required: false, default: null, array: false }
+  ];
+
+  const clusterAttributes = [
+    { key: 'name', size: 255, required: true, default: null, array: false },
+    { key: 'status', size: 50, required: true, default: 'pending', array: false },
+    { key: 'type', size: 100, required: true, default: null, array: false },
+    { key: 'configuration', size: 5000, required: false, default: null, array: false },
+    { key: 'owner_id', size: 255, required: true, default: null, array: false },
+    { key: 'created_at', size: 50, required: true, default: null, array: false },
+    { key: 'updated_at', size: 50, required: false, default: null, array: false }
+  ];
+
+  // Create collections with delay between operations
+  console.log('Creating collections...');
+  await ensureCollection('audit_logs', 'Audit Logs', auditLogAttributes);
+  await delay(2000); // Wait 2 seconds
+  
+  await ensureCollection('users', 'Users', userAttributes);
+  await delay(2000);
+  
+  await ensureCollection('admins', 'Admins', adminAttributes);
+  await delay(2000);
+  
+  await ensureCollection('clusters', 'Clusters', clusterAttributes);
+  await delay(2000);
+  
+  console.log('All collections created successfully!');
 
   // 4) Storage bucket for artifacts/logs
   const BUCKET_ID = process.env.APPWRITE_BUCKET_ID || 'artifacts';
@@ -73,43 +164,88 @@ async function main() {
     console.log('Created bucket');
   }
 
-  // 5) Optionally add existing user to admin team
-  const ADMIN_EMAIL = process.env.ADMIN_EMAIL;
-  const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
-  if (ADMIN_EMAIL) {
-    try {
-      const res = await users.list([Query.equal('email', ADMIN_EMAIL)]);
-      let admin = res.users?.[0];
-      if (!admin) {
-        if (!ADMIN_PASSWORD) {
-          console.log(`ADMIN_PASSWORD not set; cannot create admin user for ${ADMIN_EMAIL}.`);
-        } else {
-          try {
-            // Create admin user with email/password
-            // Using createEmailUser if available in SDK; fall back via any casting
-            // @ts-ignore
-            admin = await (users as any).createEmailUser(ID.unique(), ADMIN_EMAIL, ADMIN_PASSWORD, 'Admin');
-            console.log(`Created admin user ${ADMIN_EMAIL} (id=${admin.$id}).`);
-          } catch (e) {
-            console.log('Failed to create admin user via server SDK. You may create it manually in console.');
-          }
-        }
-      }
-      if (admin) {
-        // Try to add to admins team directly (may fail if SDK requires invite flow)
+  // 5) Create admin user with specific credentials
+  const ADMIN_EMAIL = 'comdonate9@gmail.com';
+  const ADMIN_PASSWORD = 'Samuelindrabastian12345678';
+  const ADMIN_NAME = 'Admin User';
+  
+  try {
+    // Check if admin user already exists
+    const res = await users.list([Query.equal('email', ADMIN_EMAIL)]);
+    let admin = res.users?.[0];
+    
+    if (!admin) {
+      try {
+        // Create admin user with email/password
+        admin = await users.create(ID.unique(), ADMIN_EMAIL, undefined, ADMIN_PASSWORD, ADMIN_NAME);
+        console.log(`Created admin user ${ADMIN_EMAIL} (id=${admin.$id})`);
+        
+        // Add admin record to admins collection
         try {
-          // @ts-ignore - Some SDK versions support direct userId membership
-          await (teams as any).createMembership(ADMIN_TEAM_ID, ['owner'], admin.$id);
-          console.log(`Added ${ADMIN_EMAIL} to admins team.`);
+          await delay(1000); // Wait before creating document
+          await databases.createDocument(DB_ID, 'admins', ID.unique(), {
+            user_id: admin.$id,
+            email: ADMIN_EMAIL,
+            permissions: ['read', 'write', 'delete', 'manage_users', 'manage_clusters'],
+            created_at: new Date().toISOString()
+          });
+          console.log(`Added admin record for ${ADMIN_EMAIL} to admins collection`);
         } catch (e) {
-          console.log('Could not directly add admin to team; invite via console or implement invite flow.');
+          console.log('Failed to add admin record to collection:', e);
         }
-      } else {
-        console.log(`Admin user with email ${ADMIN_EMAIL} not found; skipping team assignment`);
+        
+        // Add user record to users collection
+        try {
+          await delay(1000); // Wait before creating document
+          await databases.createDocument(DB_ID, 'users', admin.$id, {
+            email: ADMIN_EMAIL,
+            name: ADMIN_NAME,
+            role: 'admin',
+            status: 'active',
+            created_at: new Date().toISOString()
+          });
+          console.log(`Added user record for ${ADMIN_EMAIL} to users collection`);
+        } catch (e) {
+          console.log('Failed to add user record to collection:', e);
+        }
+        
+        // Log audit events after documents are created
+        try {
+          await delay(1000);
+          await logAudit(databases, DB_ID, 'admin_created', admin.$id, 'admin', admin.$id, 'System setup - Admin user created');
+          await delay(500);
+          await logAudit(databases, DB_ID, 'user_created', admin.$id, 'user', admin.$id, 'System setup - Admin user profile created');
+        } catch (e) {
+          console.log('Failed to log audit events:', e);
+        }
+        
+      } catch (e) {
+        console.log('Failed to create admin user:', e);
       }
-    } catch (e) {
-      console.log('Could not search users for admin assignment');
+    } else {
+      console.log(`Admin user ${ADMIN_EMAIL} already exists (id=${admin.$id})`);
     }
+    
+    if (admin) {
+      // Try to add to admins team
+      try {
+        // Create membership with email instead of userId for better compatibility
+        await teams.createMembership(ADMIN_TEAM_ID, [], undefined, admin.email);
+        console.log(`Added ${ADMIN_EMAIL} to admins team`);
+      } catch (e) {
+        console.log('Could not add admin to team (may already be member):', e);
+        
+        // Alternative: try with userId but ensure proper format
+        try {
+          await teams.createMembership(ADMIN_TEAM_ID, [], admin.$id);
+          console.log(`Added ${ADMIN_EMAIL} to admins team via userId`);
+        } catch (e2) {
+          console.log('Alternative team membership method also failed:', e2);
+        }
+      }
+    }
+  } catch (e) {
+    console.log('Error in admin user setup:', e);
   }
 
   // Output a generated env file with created resource IDs for convenience

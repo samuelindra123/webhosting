@@ -23,13 +23,44 @@ const AuthPage = () => {
     event.preventDefault();
     setIsLoading(true);
     setError(null);
+    
     try {
+      // Check for existing session first
+      try {
+        const currentUser = await account.get();
+        console.log('Existing session found for:', currentUser.email);
+        
+        if (currentUser.email === email) {
+          // Same user, just redirect
+          router.replace('/admin/dashboard');
+          return;
+        } else {
+          // Different user, logout first
+          await account.deleteSession('current');
+        }
+      } catch (sessionError) {
+        // No existing session, proceed
+      }
+
+      // Create new session
       await account.createEmailPasswordSession(email, password);
+      
       // Redirect to admin dashboard; middleware will validate admin membership
       router.replace('/admin/dashboard');
     } catch (e: any) {
       const msg = e?.message || 'Failed to sign in';
-      setError(msg);
+      
+      // Handle session conflict specifically
+      if (msg.includes('session is active')) {
+        try {
+          await account.deleteSession('current');
+          setError('Previous session found. Please try logging in again.');
+        } catch (logoutError) {
+          setError('Please refresh the page and try again.');
+        }
+      } else {
+        setError(msg);
+      }
     } finally {
       setIsLoading(false);
     }
